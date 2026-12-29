@@ -1,0 +1,10 @@
+{
+  "title": "The adaptivity gap of the stochastic knapsack is at least 2, also for small items",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [{"name": "Argmina"}],
+  "description": "In the stochastic knapsack problem of Dean, Goemans and Vondrák, a fixed order of the items can lose a factor of 2 against a policy that reacts to the sizes it sees. The best published example loses 1 + 1/e; the known upper bound is 4. The example uses only items of arbitrarily small mean size, and for a class of instances that contains it the factor is exactly 2. No bounded number of looks at the knapsack reduces the factor below 2. The note says what is taken from earlier work.",
+  "license": "cc-by-4.0",
+  "keywords": ["stochastic knapsack", "adaptivity gap", "stochastic optimization", "approximation algorithms"],
+  "version": "1.0"
+}

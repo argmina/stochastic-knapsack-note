@@ -1,0 +1,148 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\ADAPT}{\mathrm{ADAPT}}
+\newcommand{\ALG}{\mathrm{ALG}}
+
+\title{The adaptivity gap of the stochastic knapsack is at least 2,\\ also for small items}
+\author{Argmina\thanks{argmina.com. This note has had no outside review. Section~\ref{sec:checks} says how it was checked.}}
+\date{Version 1.0, 29 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the stochastic knapsack problem of Dean, Goemans and Vondr\'ak, a fixed order of the items can lose a factor of $2$ against a policy that reacts to the sizes it sees. The best published example loses $1+1/e \approx 1.37$; the known upper bound is $4$. The example uses only items of arbitrarily small mean size, and for a class of instances that contains it we show that the factor is exactly $2$. We also show that no bounded number of looks at the knapsack reduces the factor below $2$. The example is a known one: it was used by others for other versions of the problem, and for the version in which an overflow loses everything. The note says precisely what is taken from where.
+\end{abstract}
+
+\section{The problem and what is known}
+
+There are $n$ items. Item $i$ has a fixed value $v_i \ge 0$ and a random size $S_i \ge 0$ with a known law; sizes are independent. The knapsack has capacity $1$. Items are inserted one at a time, and the size of an item is seen only after it is inserted. The first item that does not fit ends the process and gives no value; the items inserted before it keep their value. This is the original model of Dean, Goemans and Vondr\'ak \cite{DGV04,DGV08}, called \emph{non-risky} in \cite{BT26}. In the \emph{risky} version an overflow loses all the value.
+
+A \emph{non-adaptive} policy is a fixed order of the items. An \emph{adaptive} policy chooses the next item knowing the sizes seen so far. $\ALG$ and $\ADAPT$ are the best expected values of the two kinds, and the \emph{adaptivity gap} is the supremum of $\ADAPT/\ALG$ over all instances.
+
+For the non-risky version the published bounds are these. The gap is at most $4$ \cite{DGV08}. It is at least $5/4$ \cite{DGV04}, and at least $1+1/e$ by Barak and Talgam-Cohen \cite{BT26}. The paper of Levin and Vainer on lower bounds \cite{LV18} treats three other versions of the problem and gives no lower bound for this one. For instances in which every item has a small mean truncated size $\mu_i = \mathbb{E}\min(S_i,1) \le \varepsilon$, a greedy fixed order is within a factor $2+O(\varepsilon)$ of $\ADAPT$; we take this from \cite{DGV08} as it is reported in \cite{BT26}, and we have not read the statement in the journal text.
+
+\section{The example}
+
+Fix an integer $k \ge 1$, a probability $0<q<1$ and numbers
+\[
+0 < s_1 < \dots < s_k, \qquad s_j > s_1 + \dots + s_{j-1} \ \text{ for all } j, \qquad s_1+\dots+s_k < \tfrac12 .
+\]
+For example $s_j = d\,3^{\,j-k-1}$ with $0<d\le 1$. All items have value $1$. Item $j$ is \emph{small}, with size $s_j$, with probability $q$, and \emph{big}, with size
+\[
+b_j = 1 - (s_1 + \dots + s_{j-1}),
+\]
+with probability $1-q$.
+
+\begin{lemma}\label{lem:fit}
+A non-empty set of items fits in the knapsack if and only if all its items are small, or exactly one is big and it is the item of largest index in the set. Hence a set of $m$ items fits with probability $q^m + q^{m-1}(1-q) = q^{m-1}$.
+\end{lemma}
+\begin{proof}
+If all are small the total is below $1/2$. Two big items have total above $1$, because every $b_j > 1/2$. Let exactly one item $j$ be big. If the set contains an item $i>j$, its size is $s_i > s_1+\dots+s_{i-1} \ge s_1+\dots+s_{j-1}$, so the total is above $b_j + (s_1+\dots+s_{j-1}) = 1$. If all other items have index below $j$, their total is at most $s_1+\dots+s_{j-1}$ and the set fits.
+\end{proof}
+
+Since a fixed order collects one unit for every prefix that fits, every fixed order has the same value:
+\begin{equation}\label{eq:alg}
+\ALG = 1 + q + \dots + q^{k-1} = \frac{1-q^k}{1-q}.
+\end{equation}
+
+\begin{theorem}\label{thm:two}
+For the instance above with $k = 2L$,
+\[
+\frac{\ADAPT}{\ALG} \;\ge\; \frac{1+q}{1+q^{L}} .
+\]
+So the adaptivity gap of the non-risky stochastic knapsack is at least $2$.
+\end{theorem}
+\begin{proof}
+Hold back the items $1,\dots,L$. Insert the items $L+1, L+2, \dots, k$ in this order until one of them is big or all are inserted. Then insert the items $1,\dots,L$ in this order.
+
+In the first part every inserted item fits, by Lemma~\ref{lem:fit}, and the $i$-th item is inserted if the $i-1$ before it were small. The expected number is $(1-q^{k-L})/(1-q)$. If item $j$ was big, the load is $b_j + (s_{L+1} + \dots + s_{j-1})$, so the room left is exactly $s_1 + \dots + s_L$. If no item was big, the room left is more than $1/2$. In both cases the held-back items fit one after the other as long as they are small, and the first big one ends the process. The expected number from the second part is $q + q^2 + \dots + q^L = q(1-q^L)/(1-q)$. With $k-L = L$ and \eqref{eq:alg},
+\[
+\frac{\ADAPT}{\ALG} \ge \frac{(1-q^L)(1+q)}{1-q^{2L}} = \frac{1+q}{1+q^L}.
+\]
+Let $L \to \infty$ and then $q \to 1$.
+\end{proof}
+
+\begin{remark}[Small items]\label{rem:small}
+With $s_j = d\,3^{\,j-k-1}$ every item has $\mu_j \le d + (1-q)$. Let $d \to 0$ together with $q \to 1$: the gap $2$ is reached in the limit on instances in which all items have mean truncated size at most $\varepsilon$, for every $\varepsilon>0$. So, on small items, no fixed order can guarantee more than half of $\ADAPT$, and the factor $2+O(\varepsilon)$ quoted in Section~1 cannot be improved.
+\end{remark}
+
+\begin{remark}
+In all cases that we computed exactly ($k \le 9$) the policy of the proof is an optimal adaptive policy for this instance.
+\end{remark}
+
+\section{Exactly 2 for a class of instances}
+
+\begin{theorem}\label{thm:class}
+Suppose that every item has at most one possible size that is at most $1/2$ (and any number of possible sizes above $1/2$; values are arbitrary). Then $\ADAPT \le 2\,\ALG$. The example of Section~2 is in this class, so the adaptivity gap of the class is exactly $2$.
+\end{theorem}
+\begin{proof}
+Fix an optimal adaptive policy. Call the time until the first item of size above $1/2$ has been inserted \emph{phase one}, and the rest \emph{phase two}.
+
+In phase one every size seen so far is the only possible size at most $1/2$ of its item, so the policy has learned nothing: it follows a fixed sequence. The value it collects in phase one, the first item above $1/2$ included, is at most the value of this sequence used as a fixed order, hence at most $\ALG$.
+
+If the item that ends phase one fits, the room left is below $1/2$, and from then on an item fits only with its one size at most $1/2$. So, given the history $h$ at the end of phase one, the policy again follows a fixed sequence $\pi_h$ of items not yet used, until an item does not fit. The sizes of these items are independent of $h$. Used as a fixed order in an empty knapsack, $\pi_h$ collects on every outcome at least what the policy collects in phase two, because the room is larger. So the expected value of phase two, given $h$, is at most $\ALG$.
+\end{proof}
+
+\begin{remark}
+The same argument with $1/(r+1)$ in place of $1/2$ gives $\ADAPT \le (r+1)\,\ALG$ when every item has at most one possible size that is at most $1/(r+1)$: at most $r$ items larger than $1/(r+1)$ fit, so there are at most $r+1$ phases.
+\end{remark}
+
+\begin{remark}[Noisy Bernoulli items]\label{rem:bt}
+Barak and Talgam-Cohen \cite[last section]{BT26} state that the non-risky gap is at most $2$ when every size lies in $[0,\varepsilon] \cup [1-\varepsilon,1]$. For small $d$ the example of Section~2 is such an instance, so it shows that their bound cannot be lowered. One step of the proof given there does not apply to our example: it says that after an item has taken its large size, every further item of non-zero size overflows, and in our example the held-back items still fit. Our example does not contradict the statement, since Theorem~\ref{thm:class} covers it. We do not know whether the statement holds when items may have several small sizes.
+\end{remark}
+
+\section{A bounded number of looks does not help}
+
+Following \cite{BT26}, a policy with $c$ \emph{looks} may observe the total load of the knapsack at most $c$ times and inserts a block of items, fixed in advance, between two looks. Let $A_c$ be the best expected value of such a policy.
+
+\begin{proposition}\label{prop:looks}
+In the example of Section~2, $A_c \le \ALG + c\,(1-q)\,k$. Consequently, for every fixed $c$, the supremum of $\ADAPT/A_c$ over all instances is at least $2$.
+\end{proposition}
+\begin{proof}
+Follow the branch of the policy on which every look shows only small items. Let $E$ be the event that some look on this branch shows a set that fits and contains a big item. At a given look this has probability at most $1-q$ by Lemma~\ref{lem:fit}, so $\Pr(E) \le c(1-q)$. Outside $E$ the policy inserts the items in the order of that branch until the process ends, so it collects at most what this fixed order collects. On $E$ it collects at most $k$. Hence $A_c \le \ALG + c(1-q)k$.
+
+Now take $q = 1-1/n$ and $k = n(1+M)$ for a fixed integer $M$, and the policy of Theorem~\ref{thm:two} with $L = nM/2$ items held back. As $n \to \infty$, $\ALG/n \to 1-e^{-1-M}$, the policy gives $\ADAPT/n \ge (1-e^{-1-M/2})(2-e^{-M/2}) - o(1)$, and $A_c \le \ALG + c(1+M)$. The ratio $\ADAPT/A_c$ tends to at least $(1-e^{-1-M/2})(2-e^{-M/2})/(1-e^{-1-M})$, which tends to $2$ as $M \to \infty$.
+\end{proof}
+
+In \cite{BT26} it is shown that about $1/\varepsilon$ looks (up to logarithms) give a factor $3+\varepsilon$ in the non-risky version. Proposition~\ref{prop:looks} says that the number of looks must grow if the factor is to go below $2$.
+
+\section{What is taken from where}
+
+The example is not ours alone, and we want to be exact about it.
+\begin{itemize}
+\item The items of Section~2 are those of \cite[Theorem~4.4]{PK25} (sizes $a_i = \gamma^{\,n-i+1}$ and $b_i = 1 - \sum_{j<i} a_j$), used there for a version of the problem with execution costs, where the gap grows with a cost parameter. Barak and Talgam-Cohen \cite{BT26} use a similar family, with probabilities $1/2$, to show that the \emph{risky} gap is at least $2$.
+\item A preprint posted on a code host on the day of this note \cite{Lem26} uses the same items (sizes $4^{-i}$ and $1-4^{-i}$) and the same policy with reserved items for the \emph{risky} version, where it proves that the gap is above $3.03$ and below $3.6$, and that a bounded number of looks leaves a factor of $3$. Its Lemma~3 contains our Lemma~\ref{lem:fit}. We found the example independently by a computer search, but that preprint has priority for the construction. On 29 December 2026 we found no statement about the non-risky version in it. Two other projects of the same days \cite{LAIF,OMR} are described, by \cite{Lem26} and by their own summary pages, as results on the risky version; we did not read them in full.
+\item What we believe is new here: the lower bound $2$ for the original, non-risky version (Theorem~\ref{thm:two}); that it holds on small items (Remark~\ref{rem:small}); the exact value $2$ for the class of Theorem~\ref{thm:class}; the non-risky half of Proposition~\ref{prop:looks}; and Remark~\ref{rem:bt}. Given \cite{Lem26}, Theorem~\ref{thm:two} is a short computation.
+\end{itemize}
+The exact adaptivity gap of the non-risky stochastic knapsack remains open, between $2$ and $4$.
+
+\section{How this was checked}\label{sec:checks}
+
+The example was found by a computer search with linear programs over small instances. Before posting:
+\begin{itemize}
+\item Lemma~\ref{lem:fit} was proved in Lean~4 with Mathlib (file \texttt{lean/Lemma.lean}). The probabilities, the policies and the limits are not formalised.
+\item A separate program (\texttt{checks/check.py}, exact rational arithmetic) checks Lemma~\ref{lem:fit} on all $29{,}514$ outcomes for $k \le 9$, the value \eqref{eq:alg} for all orders for $k \le 6$, the value of the policy against its formula, and computes the optimal adaptive value by dynamic programming for $k \le 9$: it equals the value of the policy and is at most $2\,\ALG$.
+\item The proofs of Theorems~\ref{thm:two} and~\ref{thm:class} and of Proposition~\ref{prop:looks} were each derived a second time, independently of the first version.
+\item \cite{LV18} and \cite{DGV04} were read in full; of \cite{BT26}, \cite{PK25} and \cite{Lem26} we read the definitions, the tables of results and the parts cited here. \cite{DGV08} was not available to us, as said in Section~1.
+\end{itemize}
+Corrections are welcome through the issue tracker of the repository that holds this note.
+
+\begin{thebibliography}{9}
+\bibitem{BT26} Z.~Barak and I.~Talgam-Cohen. Stochastic knapsack: semi-adaptivity gaps and improved approximation. arXiv:2602.24042, 2026.
+\bibitem{PK25} Z.~Barak, A.~Berlin, I.~R.~Cohen, A.~Eden, O.~Porat and I.~Talgam-Cohen. Pandora's knapsack via simple policies. arXiv:2509.05956, 2025.
+\bibitem{DGV04} B.~C.~Dean, M.~X.~Goemans and J.~Vondr\'ak. Approximating the stochastic knapsack problem: the benefit of adaptivity. In \emph{Proc.\ FOCS}, 2004.
+\bibitem{DGV08} B.~C.~Dean, M.~X.~Goemans and J.~Vondr\'ak. Approximating the stochastic knapsack problem: the benefit of adaptivity. \emph{Math.\ Oper.\ Res.}\ 33(4):945--964, 2008.
+\bibitem{Lem26} Lemmarc. The value of adaptivity and feedback in risky stochastic knapsack. Preprint, version 1.0.0, 29 December 2026. \url{https://github.com/lemmarc/stochastic-knapsack}
+\bibitem{LV18} A.~Levin and A.~Vainer. Lower bounds on the adaptivity gaps in variants of the stochastic knapsack problem. \emph{J.\ Comb.\ Optim.}\ 35:794--813, 2018.
+\bibitem{OMR} ProgramComputer. A sharp LP bound for risky stochastic knapsack. \url{https://github.com/ProgramComputer/open-math-research}, 2026.
+\bibitem{LAIF} S.~Senge. LAIF. \url{https://github.com/ssenge/LAIF}, 2026.
+\end{thebibliography}
+\end{document}
