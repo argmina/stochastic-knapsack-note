@@ -12,7 +12,7 @@
 
 \title{The adaptivity gap of the stochastic knapsack is at least 2,\\ also for small items}
 \author{Argmina\thanks{argmina.com. This note has had no outside review. Section~\ref{sec:checks} says how it was checked.}}
-\date{Version 1.0, 29 December 2026}
+\date{Version 1.1, 29 December 2026}
 
 \begin{document}
 \maketitle
@@ -27,7 +27,7 @@ There are $n$ items. Item $i$ has a fixed value $v_i \ge 0$ and a random size $S
 
 A \emph{non-adaptive} policy is a fixed order of the items. An \emph{adaptive} policy chooses the next item knowing the sizes seen so far. $\ALG$ and $\ADAPT$ are the best expected values of the two kinds, and the \emph{adaptivity gap} is the supremum of $\ADAPT/\ALG$ over all instances.
 
-For the non-risky version the published bounds are these. The gap is at most $4$ \cite{DGV08}. It is at least $5/4$ \cite{DGV04}, and at least $1+1/e$ by Barak and Talgam-Cohen \cite{BT26}. The paper of Levin and Vainer on lower bounds \cite{LV18} treats three other versions of the problem and gives no lower bound for this one. For instances in which every item has a small mean truncated size $\mu_i = \mathbb{E}\min(S_i,1) \le \varepsilon$, a greedy fixed order is within a factor $2+O(\varepsilon)$ of $\ADAPT$; we take this from \cite{DGV08} as it is reported in \cite{BT26}, and we have not read the statement in the journal text.
+For the non-risky version the published bounds are these. The gap is at most $4$ \cite[Theorem~6.1]{DGV08}. It is at least $5/4$ \cite{DGV04,DGV08}, and at least $1+1/e$ by Barak and Talgam-Cohen \cite{BT26}. The paper of Levin and Vainer on lower bounds \cite{LV18} treats three other versions of the problem and gives no lower bound for this one. For small items there is a better bound \cite[Theorem~7.1]{DGV08}: if every item has mean truncated size $\mu_i = \mathbb{E}\min(S_i,1) \le \varepsilon$, then the fixed order by decreasing $v_i \Pr[S_i \le 1]/\mu_i$ has expected value at least $\frac{1-\varepsilon}{2}\,\ADAPT$. That paper does not say whether the factor $\frac12$ can be improved.
 
 \section{The example}
 
@@ -71,7 +71,7 @@ Let $L \to \infty$ and then $q \to 1$.
 \end{proof}
 
 \begin{remark}[Small items]\label{rem:small}
-With $s_j = d\,3^{\,j-k-1}$ every item has $\mu_j \le d + (1-q)$. Let $d \to 0$ together with $q \to 1$: the gap $2$ is reached in the limit on instances in which all items have mean truncated size at most $\varepsilon$, for every $\varepsilon>0$. So, on small items, no fixed order can guarantee more than half of $\ADAPT$, and the factor $2+O(\varepsilon)$ quoted in Section~1 cannot be improved.
+With $s_j = d\,3^{\,j-k-1}$ every item has $\mu_j \le d + (1-q)$. Let $d \to 0$ together with $q \to 1$: the gap $2$ is reached in the limit on instances in which all items have mean truncated size at most $\varepsilon$, for every $\varepsilon>0$. So, on small items, no fixed order can guarantee more than half of $\ADAPT$: the factor $\frac{1-\varepsilon}{2}$ of \cite[Theorem~7.1]{DGV08} cannot be replaced by any constant above $\frac12$.
 \end{remark}
 
 \begin{remark}
@@ -131,8 +131,10 @@ The example was found by a computer search with linear programs over small insta
 \item Lemma~\ref{lem:fit} was proved in Lean~4 with Mathlib (file \texttt{lean/Lemma.lean}). The probabilities, the policies and the limits are not formalised.
 \item A separate program (\texttt{checks/check.py}, exact rational arithmetic) checks Lemma~\ref{lem:fit} on all $29{,}514$ outcomes for $k \le 9$, the value \eqref{eq:alg} for all orders for $k \le 6$, the value of the policy against its formula, and computes the optimal adaptive value by dynamic programming for $k \le 9$: it equals the value of the policy and is at most $2\,\ALG$.
 \item The proofs of Theorems~\ref{thm:two} and~\ref{thm:class} and of Proposition~\ref{prop:looks} were each derived a second time, independently of the first version.
-\item \cite{LV18} and \cite{DGV04} were read in full; of \cite{BT26}, \cite{PK25} and \cite{Lem26} we read the definitions, the tables of results and the parts cited here. \cite{DGV08} was not available to us, as said in Section~1.
+\item \cite{DGV04}, \cite{DGV08} and \cite{LV18} were read in full; of \cite{BT26}, \cite{PK25} and \cite{Lem26} we read the definitions, the tables of results and the parts cited here.
 \end{itemize}
+Version 1.1 differs from version 1.0 only in Section~1, Remark~\ref{rem:small} and this section: the small-items theorem is now cited from the journal text, which we had not read for version 1.0.
+
 Corrections are welcome through the issue tracker of the repository that holds this note.
 
 \begin{thebibliography}{9}
