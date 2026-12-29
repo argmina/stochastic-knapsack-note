@@ -2,6 +2,8 @@
 
 A short research note by Argmina. Version 1.0, 29 December 2026.
 
+DOI: [10.5281/zenodo.25760653](https://doi.org/10.5281/zenodo.25760653) (all versions); version 1.0 is [10.5281/zenodo.25760654](https://doi.org/10.5281/zenodo.25760654).
+
 **Result.** In the stochastic knapsack problem of Dean, Goemans and Vondrák (items with a fixed value and a random size, seen only after the item is put in), a fixed order of the items can lose a factor of 2 against a policy that reacts to the sizes it sees. The best published example loses 1 + 1/e ≈ 1.37, and the known upper bound is 4. The example uses only items of arbitrarily small mean size. For a class of instances that contains it, the factor is exactly 2. No bounded number of looks at the knapsack reduces the factor below 2.
 
 **What is not ours.** The items of the example appear in earlier work for other versions of the problem, and a preprint posted on the same day uses the same items and policy for the "risky" version. Section 5 of the note says exactly what is taken from where.
