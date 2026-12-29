@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this note, please cite it as below."
-title: "The adaptivity gap of the stochastic knapsack is at least 2, also for small items"
+title: "The adaptivity gap of the stochastic knapsack is between 2 and 2.69, and of order d with d capacities"
 authors:
   - name: "Argmina"
     website: "https://argmina.com"
-version: "1.1"
+version: "2.0"
 date-released: "2026-12-29"
 type: report

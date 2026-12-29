@@ -10,15 +10,15 @@
 \newcommand{\ADAPT}{\mathrm{ADAPT}}
 \newcommand{\ALG}{\mathrm{ALG}}
 
-\title{The adaptivity gap of the stochastic knapsack is at least 2,\\ also for small items}
+\title{The adaptivity gap of the stochastic knapsack is between 2 and 2.69,\\ and of order $d$ with $d$ capacities}
 \author{Argmina\thanks{argmina.com. This note has had no outside review. Section~\ref{sec:checks} says how it was checked.}}
-\date{Version 1.1, 29 December 2026}
+\date{Version 2.0, 29 December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-In the stochastic knapsack problem of Dean, Goemans and Vondr\'ak, a fixed order of the items can lose a factor of $2$ against a policy that reacts to the sizes it sees. The best published example loses $1+1/e \approx 1.37$; the known upper bound is $4$. The example uses only items of arbitrarily small mean size, and for a class of instances that contains it we show that the factor is exactly $2$. We also show that no bounded number of looks at the knapsack reduces the factor below $2$. The example is a known one: it was used by others for other versions of the problem, and for the version in which an overflow loses everything. The note says precisely what is taken from where.
+In the stochastic knapsack problem of Dean, Goemans and Vondr\'ak, a fixed order of the items can lose a factor of $2$ against a policy that reacts to the sizes it sees, and it never loses more than a factor of $2.69$. The published bounds are $1+1/e \approx 1.37$ and $4$. The example for the lower bound uses only items of arbitrarily small mean size and small value, and for such items the factor is exactly $2$. No bounded number of looks at the knapsack reduces the factor below $2$. With $d$ capacities the factor is at least $d+1$ and at most $2d+1$, and for items of small value it is exactly $d+1$; the published lower bound is $\sqrt d/2$, and whether the factor has order $d$ was left open in 2005. The example is a known one: it was used by others for other versions of the problem. The note says precisely what is taken from where.
 \end{abstract}
 
 \section{The problem and what is known}
@@ -28,6 +28,8 @@ There are $n$ items. Item $i$ has a fixed value $v_i \ge 0$ and a random size $S
 A \emph{non-adaptive} policy is a fixed order of the items. An \emph{adaptive} policy chooses the next item knowing the sizes seen so far. $\ALG$ and $\ADAPT$ are the best expected values of the two kinds, and the \emph{adaptivity gap} is the supremum of $\ADAPT/\ALG$ over all instances.
 
 For the non-risky version the published bounds are these. The gap is at most $4$ \cite[Theorem~6.1]{DGV08}. It is at least $5/4$ \cite{DGV04,DGV08}, and at least $1+1/e$ by Barak and Talgam-Cohen \cite{BT26}. The paper of Levin and Vainer on lower bounds \cite{LV18} treats three other versions of the problem and gives no lower bound for this one. For small items there is a better bound \cite[Theorem~7.1]{DGV08}: if every item has mean truncated size $\mu_i = \mathbb{E}\min(S_i,1) \le \varepsilon$, then the fixed order by decreasing $v_i \Pr[S_i \le 1]/\mu_i$ has expected value at least $\frac{1-\varepsilon}{2}\,\ADAPT$. That paper does not say whether the factor $\frac12$ can be improved.
+
+Sections 2 to 4 give the lower bound $2$ and what follows from the example. Section 5 gives the upper bound $2.69$. Section 6 treats the problem with $d$ capacities; the published bounds for it are quoted there.
 
 \section{The example}
 
@@ -114,6 +116,136 @@ Now take $q = 1-1/n$ and $k = n(1+M)$ for a fixed integer $M$, and the policy of
 
 In \cite{BT26} it is shown that about $1/\varepsilon$ looks (up to logarithms) give a factor $3+\varepsilon$ in the non-risky version. Proposition~\ref{prop:looks} says that the number of looks must grow if the factor is to go below $2$.
 
+\section{An upper bound: the gap is at most 2.69}
+
+\paragraph{Notation.} For a finite set $J$ of items, an order $\sigma$ of $J$ and a capacity $x \ge 0$, let $\mathrm{val}(\sigma,x)$ be the expected value of the fixed order $\sigma$ in a knapsack of capacity $x$. It does not decrease in $x$, because on every outcome the prefix that fits grows with $x$. Let $V(J,r)$ be the best expected value of an adaptive policy with the items $J$ and capacity $r$, and
+\[
+G(J) = \max_\sigma \mathrm{val}(\sigma,1), \qquad a(J) = \max_\sigma \int_0^1 \mathrm{val}(\sigma,x)\,dx \;\le\; G(J).
+\]
+So $G(J) = \ALG$, and $a(J)$ is the best value of a fixed order when the capacity is uniform on $[0,1]$ and hidden. For an item $i$ let $F_i(x) = \Pr[S_i \le x]$ and $w_i = v_i F_i(1)$; the order that starts with $i$ shows $w_i \le \ALG$. If $J' \subseteq J$ then $G(J') \le G(J)$, since an order of $J'$ can be continued by the other items.
+
+\begin{theorem}\label{thm:three}
+Let $G = \ALG$ and $W = \max_i w_i$ for an instance $I$. For every $J \subseteq I$ and every $r \in [0,1]$,
+\[
+V(J,r) \;\le\; a(J) + r\,(G+W).
+\]
+With $J = I$ and $r=1$: $\ADAPT \le 2\,\ALG + \max_i w_i \le 3\,\ALG$.
+\end{theorem}
+\begin{proof}
+Induction on the number of items of $J$; for $J = \emptyset$, and when the policy stops, there is nothing to prove. Let an optimal policy for $(J,r)$ insert item $i$ first, with value $v$, size $S$ and distribution function $F$, and let $J' = J \setminus \{i\}$, $a' = a(J')$, $p = F(r)$ and $m = \mathbb{E}[S;\,S \le r] \le rp$. By induction
+\[
+V(J,r) = \mathbb{E}\big[v + V(J',r-S);\ S \le r\big] \;\le\; p\,(v + a') + (G+W)(rp - m).
+\]
+Let $\sigma'$ be an order of $J'$ with $\int_0^1 \mathrm{val}(\sigma',x)\,dx = a'$. The order ``$i$, then $\sigma'$'' gives
+\[
+a(J) \;\ge\; v\,\mathbb{E}\big[(1-S)^+\big] + \mathbb{E}\Big[\int_0^{1-S} \mathrm{val}(\sigma',x)\,dx;\ S \le 1\Big] \;\ge\; v\,(p - m) + p\,a' - G\,m ,
+\]
+because the outcomes with $S>r$ contribute at least $0$, and for $S \le r$ we have $(1-S)^+ = 1-S$ and $\int_0^{1-S} \mathrm{val}(\sigma',x)\,dx \ge a' - S\,G$, as $\mathrm{val}(\sigma',x) \le G$. Subtracting,
+\[
+a(J) + r(G+W) - V(J,r) \;\ge\; r\,(G+W)(1-p) + (W - v)\,m .
+\]
+If $v \le W$ this is at least $0$. Otherwise $m \le rp$ and $vp \le w_i \le W$ give at least $r\,[\,(G+W)(1-p) + Wp - vp\,] \ge r\,G\,(1-p) \ge 0$.
+\end{proof}
+
+So if every item has $w_i \le \delta\,\ALG$, then $\ADAPT \le (2+\delta)\,\ALG$. In the example of Section~2 all values are $1$ and $\ALG \to \infty$ as $k \to \infty$ and $q \to 1$. Hence for items of small value, as for items of small size, the adaptivity gap is exactly $2$ in the limit.
+
+\begin{theorem}\label{thm:269}
+$\ADAPT \le 2.69\,\ALG$ for every instance of the non-risky stochastic knapsack.
+\end{theorem}
+\begin{proof}
+Let $B = 1.69$. We prove, by induction on the number of items of $J$, the statement
+\[
+\textbf{P:}\qquad V(J,r) \;\le\; a(J) + B\,r\,G(J) \qquad \text{for all finite } J \text{ and all } r \in [0,1].
+\]
+At $r=1$ it gives $\ADAPT \le (1+B)\,\ALG$. For $0 < c \le 1$ let $G_c(J) = \max_\sigma \mathrm{val}(\sigma,c)$ and $a_c(J) = \frac1c \max_\sigma \int_0^c \mathrm{val}(\sigma,x)\,dx \le G_c(J)$. Dividing all sizes by $c$ turns \textbf{P} for a set $J'$ into
+\[
+\textbf{R:}\qquad V(J',\rho) \;\le\; a_c(J') + B\,\frac{\rho}{c}\,G_c(J') \qquad \text{for } 0 \le \rho \le c \le 1 .
+\]
+Let an optimal policy for $(J,r)$ insert item $i$ first; $v$, $S$, $F$, $J'$, $a'$, $p$, $m$ are as in the proof of Theorem~\ref{thm:three}, and $w = vF(1)$. If $G(J)=0$ then $V=0$. Otherwise scale the values so that $G(J) = 1$, and put $\eta = 1 - w \ge 0$. We use three facts.
+\begin{itemize}
+\item[(F1)] For every order $\sigma$ of $J'$: $a(J) \ge v\,\mathbb{E}[(1-S)^+] + \mathbb{E}\big[\int_0^{1-S}\mathrm{val}(\sigma,x)\,dx;\ S \le 1\big]$, and $\mathbb{E}[(1-S)^+] \ge p - m$.
+\item[(F2)] $G(J') \le 1$.
+\item[(F3)] $G_{1-t}(J') \le \min\{1,\ \eta/F(t)\}$ for $0 \le t \le 1$. Indeed, for an order $\sigma$ of $J'$ the order ``$i$, then $\sigma$'' has value $w + \mathbb{E}[\mathrm{val}(\sigma,1-S);\ S \le 1] \le 1$, and the expectation is at least $F(t)\,\mathrm{val}(\sigma,1-t)$.
+\end{itemize}
+
+\emph{Case 1: $w \le B-1$.} By \textbf{P} for $J'$ and (F2), $V(J',r-S) \le a' + B(r-S)$. The computation in the proof of Theorem~\ref{thm:three}, with $G=1$ and with $B-1$ in the place of $W$, gives $a(J) + Br - V(J,r) \ge Br(1-p) + (B-1-v)\,m$, which is at least $0$ if $v \le B-1$, and otherwise at least $r\,[\,B - (v+1)p\,] \ge r\,[\,B - w - 1\,] \ge 0$.
+
+In the other two cases $w > B-1$, that is $\eta < 2-B$.
+
+\emph{Case 2: $r \le \frac12$.} Let $R = 1-r \ge r$ and let $\sigma_R$ be an order of $J'$ that attains $a_R = a_R(J')$; write $G_R = G_R(J')$. By \textbf{R} with $c=R$, $V(J',r-S) \le a_R + B\,\frac{r-S}{R}\,G_R$ for $S \le r$. By (F1) with $\sigma_R$, and $\int_0^{1-S} \ge \int_0^{R}$ for $S \le r$, $a(J) \ge v(p-m) + p\,R\,a_R$. Write $m = \theta\,r\,p$ with $\theta \in [0,1]$. Then
+\[
+V(J,r) - a(J) - Br \;\le\; r\,\Big[\theta\,vp + p\,a_R + \frac{B(1-\theta)}{1-r}\,p\,G_R - B\Big] \;\le\; r\,\Big[\theta(1-\eta) + \eta + \frac{B(1-\theta)\,\eta}{1-r} - B\Big],
+\]
+using $vp \le 1-\eta$ and $p\,a_R \le p\,G_R \le \eta$, which is (F3) at $t=r$. The bracket is linear in $\theta$. At $\theta=1$ it is $1-B<0$. At $\theta=0$ it is at most $\eta(1+2B) - B \le (2-B)(1+2B) - B = -2(B^2-B-1) \le 0$.
+
+\emph{Case 3: $r \ge \frac12$.} For $S = s \le r$ we have two bounds for the rest of the policy: $V(J',r-s) \le a' + B(r-s)$, as in Case~1, and, by \textbf{R} with $c = 1-s$ and $a_c \le G_c$,
+\[
+V(J',r-s) \le \big(1 + B\,\kappa(s)\big)\,G_{1-s}(J'), \qquad \kappa(s) = \frac{r-s}{1-s}
+\]
+(for $s=r=1$ put $\kappa = 1$; then $V(J',0) = G_0(J')$ directly). By (F1) with $\sigma'$, $a(J) \ge v(p-m) + \mathbb{E}[a' - e(S);\ S \le r]$, where $e(s) = \int_{1-s}^1 \mathrm{val}(\sigma',x)\,dx \le \min\{s, a'\}$. Hence
+\[
+V(J,r) - a(J) - Br \;\le\; \mathbb{E}\Big[\,vS + \min\big\{(1-B)\,S,\ -Br + (1+B\kappa(S))\,G_{1-S}(J')\big\};\ S \le r\Big] - Br\,(1-p).
+\]
+Let $S = s(U)$ be the quantile function of $F$ at a uniform variable $U$, so that $F(s(U)) \ge U$ and $\{S \le r\} = \{U \le p\}$; then $G_{1-S}(J') \le k(U) := \min\{1, \eta/U\}$ by (F3). Also $v \le (1-\eta)/p$, so for $S \le r$ we have $vS \le (1-\eta)S + (1-\eta)(\frac1p - 1)\,r$; the expectation of the last term over $\{U \le p\}$ is $(1-p)(1-\eta)\,r$, and we move it to the event $\{U>p\}$. With $d_0 = 2-B-\eta > 0$ and $b = B-1+\eta$, so that $d_0 + b = 1$, this gives $V(J,r) - a(J) - Br \le \mathbb{E}\,h(U)$ with
+\[
+h(u) = \max_{0 \le s \le r}\ \min\big\{d_0\,s,\ (1-\eta)\,s - Br + (1+B\kappa(s))\,k(u)\big\} \ \ (u \le p), \qquad h(u) = -b\,r \ \ (u > p).
+\]
+\emph{Claim:} $h(u) \le r\,\min\{d_0,\ (1+B)\,k(u) - b\}$ for all $u$. For $u>p$ this holds since $-b \le d_0$ and $-b \le (1+B)k - b$. Let $u \le p$. The first term of the minimum is at most $d_0 r$, and if $k(u) \ge 1/(1+B)$ then $(1+B)k - b \ge 1 - b = d_0$. If $k = k(u) < 1/(1+B)$, a direct computation gives
+\[
+r\,[(1+B)k - b] - \big[(1-\eta)s - Br + (1+B\kappa(s))k\big] \;=\; (1-\eta)(r-s) - k\,(1-r)\Big[1 - \frac{Bs}{1-s}\Big].
+\]
+If $s \ge 1/(1+B)$ the square bracket is at most $0$. If $s < 1/(1+B)$, the square bracket is at most $1-Bs$, and $1-\eta \ge B-1$, so the right side is at least $(B-1)(r-s) - (1-r)(1-Bs)/(1+B)$; this increases in $r$, and at $r = \frac12$ it equals $0.1591 - 0.3759\,s$ (coefficients rounded to four digits), which is positive since $s < 1/(1+B) < 0.372$. This proves the claim.
+
+Finally let $\tau = (1+B)\,\eta < (1+B)(2-B) < 1$. Then $(1+B)k(u) - b \ge d_0$ exactly for $u \le \tau$, and
+\[
+\frac1r\,\mathbb{E}\,h(U) \;\le\; d_0\,\tau + \int_\tau^1 \Big(\frac{\tau}{u} - b\Big)du \;=\; \tau\Big(1 + \ln\frac1\tau\Big) - \frac{\tau}{1+B} - (B-1).
+\]
+The right side is largest at $\tau = e^{-1/(1+B)}$, where it equals $e^{-1/(1+B)} - (B-1) < 0.6896 - 0.69 < 0$. So $V(J,r) \le a(J) + Br$.
+\end{proof}
+
+\begin{remark}
+Cases 1 and 2 meet at $w = B-1$ and need $B^2 - B - 1 \ge 0$. So this argument cannot give a constant below $1$ plus the golden ratio, about $2.618$. A variant that mixes two lower bounds for $a(J)$ and ends with an inequality checked by computer gives $2.63$; it is not part of this version.
+\end{remark}
+
+\begin{remark}[Side constraints]\label{rem:side}
+The proofs of Theorems~\ref{thm:three} and~\ref{thm:269} use only two operations on sequences of items: putting an item in front of a continuation, and deleting items from a sequence. So both theorems hold when the policy and the fixed order must both choose their sequence of items from a given family that is closed under deleting items, for example the independent sets of a matroid, sets without conflicting pairs, or a second, deterministic budget. For Theorem~\ref{thm:three} this is part of the formal proof described in Section~\ref{sec:checks}. They do not hold for precedence constraints, which are not closed under deletion.
+\end{remark}
+
+\section{Several capacities}
+
+Now sizes are vectors in $[0,\infty)^d$ and the knapsack has capacity $1$ in each of $d$ coordinates. The first item that violates some coordinate ends the process and gives no value. This is the general stochastic packing problem of Dean, Goemans and Vondr\'ak \cite{DGV05}. They prove $\ADAPT \le (1+6d)$ times the value of a greedy fixed order \cite[Theorem~4.1]{DGV05}, give instances with $\ADAPT \ge \frac{\sqrt d}{2}\,\ALG$ \cite[Lemma~2.1]{DGV05}, and write: ``It remains an open question whether the gap can actually be $\Theta(d)$.'' The notes of a public repository \cite{Eri26} report an upper bound of $2(d+1)/(1-e^{-(d+1)})$ from an unpublished manuscript.
+
+\paragraph{The example.} Fix $d \ge 1$, $n \ge 1$ and $0<q<1$. There are $N = (d+1)\,n$ items with indices $i = 1,\dots,N$, all of value $1$. Item $i$ has \emph{class} $j = \lceil i/n \rceil \in \{1,\dots,d+1\}$, and $t_i = 3^{-i}$. With probability $q$ item $i$ is \emph{small}: its size is $t_i$ in the coordinates $1,\dots,\min(j,d)$ and $0$ in the others. With probability $1-q$ it is \emph{big}: the same vector, except that the size in coordinate $j$ is $1 - t_i$ if $j \le d$, and that the size in coordinate $1$ is larger than $1$ if $j = d+1$. Note that $t_{i'} > t_i > \sum_{i''>i} t_{i''}$ for $i' < i$, and that $\sum_i t_i < \frac12$.
+
+\begin{lemma}\label{lem:fitd}
+If a set $S$ of items fits, then no item of class $d+1$ in $S$ is big, and for every $j \le d$ at most one item of class $j$ in $S$ is big, and it is then the item of lowest index among the items of $S$ of class at least $j$. Hence $\Pr[S \text{ fits}] \le q^{\,|S|-d}$.
+\end{lemma}
+\begin{proof}
+Let item $i \in S$ of class $j \le d$ be big. Every other item of $S$ of class at least $j$ has size at least its own $t$ in coordinate $j$. If one of them had an index $i' < i$, the load in coordinate $j$ would be at least $1 - t_i + t_{i'} > 1$. So $i$ has the lowest index among the items of $S$ of class at least $j$. At least $|S| - d$ items of $S$ must therefore be small.
+\end{proof}
+
+\begin{theorem}\label{thm:dlower}
+For the example, $\ALG \le d + \frac{q}{1-q}$ and $\ADAPT \ge \frac{(1-q^n)(d+q)}{1-q}$. So the adaptivity gap of the stochastic knapsack with $d$ capacities is at least $d+1$.
+\end{theorem}
+\begin{proof}
+A fixed order collects its $m$-th item only if its first $m$ items fit, so by Lemma~\ref{lem:fitd} $\ALG \le d + \sum_{m > d} q^{m-d}$.
+
+The policy has phases $j = 1,\dots,d+1$. In phase $j$ it inserts the items of class $j$ in decreasing order of index, until one of them is big or the class is used up; then the next phase starts. We show that nothing overflows before a big item of phase $d+1$. Look at a coordinate $c \le d$. Items of class below $c$ have size $0$ there. If the big item of phase $c$ is $i^*$, every other inserted item of class at least $c$ has an index above $i^*$: the items of phase $c$ because they were inserted before $i^*$, the later ones because their classes are higher. Each of them has size $t$ in coordinate $c$, also if it is big in its own coordinate. So the load in coordinate $c$ is at most $1 - t_{i^*} + \sum_{i > i^*} t_i < 1$. If phase $c$ had no big item, the load is below $\frac12$.
+
+In a phase $j \le d$ the policy collects every inserted item, the big one included: $(1-q^n)/(1-q)$ in expectation. In phase $d+1$ it collects the small items before the first big one: $q(1-q^n)/(1-q)$. Let $n \to \infty$ and then $q \to 1$: the ratio $(1-q^n)(d+q)/(d(1-q)+q)$ tends to $d+1$.
+\end{proof}
+
+For $d=1$ this is a variant of the example of Section~2, with the same policy. The big items of class $d+1$ can be given size exactly $1$ in coordinate $1$ instead; then such an item fits only when it is alone, and the bounds do not change.
+
+\begin{theorem}\label{thm:dupper}
+With $d$ capacities, let $w_i = v_i \Pr[\text{item } i \text{ fits alone}]$. Then $\ADAPT \le (d+1)\,\ALG + d\,\max_i w_i \le (2d+1)\,\ALG$.
+\end{theorem}
+\begin{proof}
+This is the proof of Theorem~\ref{thm:three} with a hidden capacity $x\,(1,\dots,1)$, $x$ uniform on $[0,1]$. Let $a(J) = \max_\sigma \int_0^1 \mathrm{val}(\sigma, x(1,\dots,1))\,dx \le G(J)$, and for a room $r \in [0,1]^d$ let $|r| = r_1 + \dots + r_d$. We show $V(J,r) \le a(J) + (G+W)\,|r|$ by induction. Let the policy insert $i$ first, with size vector $S$; let $p = \Pr[S \le r]$, $M = \max_c S_c \le |S|$, and $m = \mathbb{E}[M;\ S \le r] \le (\max_c r_c)\,p$. By induction $V(J,r) \le p\,(v + a') + (G+W)(|r|\,p - m)$. For the order ``$i$, then $\sigma'$'': the item fits in $x(1,\dots,1)$ exactly if $M \le x$, and then the room left contains $(x-M)(1,\dots,1)$; as the value of a fixed order does not decrease when the capacity vector grows, $a(J) \ge v\,(p - m) + p\,a' - G\,m$ as before. So $a(J) + (G+W)|r| - V(J,r) \ge (G+W)\,|r|\,(1-p) + (W-v)\,m$, which is at least $0$ if $v \le W$, and otherwise at least $(\max_c r_c)\,[\,(G+W)(1-p) + Wp - vp\,] \ge 0$, since $vp \le w_i \le W$. At $r = (1,\dots,1)$: $\ADAPT \le a + d\,(G+W)$.
+\end{proof}
+
+So for instances in which every $w_i \le \delta\,\ALG$ the gap is between $d+1$ (the example has $\ALG \to \infty$ and unit values) and $d+1+d\,\delta$: for items of small value it is exactly $d+1$ in the limit. For all items it is between $d+1$ and $2d+1$, so it has order $d$, which answers the question of \cite{DGV05} quoted above. The gain of $2d+1$ over the bound reported in \cite{Eri26} is small. With sizes in $\{0,1\}^d$ the gap has order $\sqrt d$ \cite{DGV05}; the example above needs sizes that are neither $0$ nor $1$.
+
 \section{What is taken from where}
 
 The example is not ours alone, and we want to be exact about it.
@@ -121,19 +253,21 @@ The example is not ours alone, and we want to be exact about it.
 \item The items of Section~2 are those of \cite[Theorem~4.4]{PK25} (sizes $a_i = \gamma^{\,n-i+1}$ and $b_i = 1 - \sum_{j<i} a_j$), used there for a version of the problem with execution costs, where the gap grows with a cost parameter. Barak and Talgam-Cohen \cite{BT26} use a similar family, with probabilities $1/2$, to show that the \emph{risky} gap is at least $2$.
 \item A preprint posted on a code host on the day of this note \cite{Lem26} uses the same items (sizes $4^{-i}$ and $1-4^{-i}$) and the same policy with reserved items for the \emph{risky} version, where it proves that the gap is above $3.03$ and below $3.6$, and that a bounded number of looks leaves a factor of $3$. Its Lemma~3 contains our Lemma~\ref{lem:fit}. We found the example independently by a computer search, but that preprint has priority for the construction. On 29 December 2026 we found no statement about the non-risky version in it. Two other projects of the same days \cite{LAIF,OMR} are described, by \cite{Lem26} and by their own summary pages, as results on the risky version; we did not read them in full.
 \item What we believe is new here: the lower bound $2$ for the original, non-risky version (Theorem~\ref{thm:two}); that it holds on small items (Remark~\ref{rem:small}); the exact value $2$ for the class of Theorem~\ref{thm:class}; the non-risky half of Proposition~\ref{prop:looks}; and Remark~\ref{rem:bt}. Given \cite{Lem26}, Theorem~\ref{thm:two} is a short computation.
+\item New in version 2.0, as far as we know: the upper bounds of Section~5 (the published bound is $4$ \cite{DGV08}, and \cite{BT26} still quotes it), and Section~6 except the facts quoted there from \cite{DGV05} and \cite{Eri26}. The example of Section~6 is the example of Section~2 with one phase for each coordinate. On 29 December 2026 we searched the web, arXiv and two code hosts and found none of these statements.
 \end{itemize}
-The exact adaptivity gap of the non-risky stochastic knapsack remains open, between $2$ and $4$.
+The exact adaptivity gap of the non-risky stochastic knapsack remains open, between $2$ and $2.69$. With $d$ capacities it is open between $d+1$ and $2d+1$.
 
 \section{How this was checked}\label{sec:checks}
 
 The example was found by a computer search with linear programs over small instances. Before posting:
 \begin{itemize}
-\item Lemma~\ref{lem:fit} was proved in Lean~4 with Mathlib (file \texttt{lean/Lemma.lean}). The probabilities, the policies and the limits are not formalised.
-\item A separate program (\texttt{checks/check.py}, exact rational arithmetic) checks Lemma~\ref{lem:fit} on all $29{,}514$ outcomes for $k \le 9$, the value \eqref{eq:alg} for all orders for $k \le 6$, the value of the policy against its formula, and computes the optimal adaptive value by dynamic programming for $k \le 9$: it equals the value of the policy and is at most $2\,\ALG$.
-\item The proofs of Theorems~\ref{thm:two} and~\ref{thm:class} and of Proposition~\ref{prop:looks} were each derived a second time, independently of the first version.
-\item \cite{DGV04}, \cite{DGV08} and \cite{LV18} were read in full; of \cite{BT26}, \cite{PK25} and \cite{Lem26} we read the definitions, the tables of results and the parts cited here.
+\item Three statements were proved in Lean~4 with Mathlib: Lemma~\ref{lem:fit} (file \texttt{lean/Lemma.lean}); Theorem~\ref{thm:three} for integer sizes and an integer capacity, in the form with side constraints of Remark~\ref{rem:side} (\texttt{lean/UpperBound.lean}); and the first sentence of Lemma~\ref{lem:fitd}, in the form with size above $1$ for the last class (\texttt{lean/SetsFitManyCapacities.lean}). The probabilities of the examples, the policies, the limits, and Theorems~\ref{thm:269} and~\ref{thm:dupper} are not formalised.
+\item A program (\texttt{checks/check.py}, exact rational arithmetic) checks Lemma~\ref{lem:fit} on all $29{,}514$ outcomes for $k \le 9$, the value \eqref{eq:alg} for all orders for $k \le 6$, the value of the policy against its formula, and computes the optimal adaptive value by dynamic programming for $k \le 9$: it equals the value of the policy and is at most $2\,\ALG$.
+\item A second program (\texttt{checks/check\_bounds.py}, exact rational arithmetic) checks the inequalities of Theorems~\ref{thm:three} and~\ref{thm:269} for every room on $1{,}500$ random instances with up to $4$ items, the inequality of Theorem~\ref{thm:dupper} on $300$ random instances with two capacities, and, for the example of Section~6, the value of the policy against its formula and the bound on $\ALG$ against all orders in small cases.
+\item Every proof in this note was derived a second time, independently of the first version.
+\item \cite{DGV04}, \cite{DGV08} and \cite{LV18} were read in full; of \cite{BT26}, \cite{PK25}, \cite{Lem26}, \cite{DGV05} and \cite{Eri26} we read the definitions, the tables of results and the parts cited here.
 \end{itemize}
-Version 1.1 differs from version 1.0 only in Section~1, Remark~\ref{rem:small} and this section: the small-items theorem is now cited from the journal text, which we had not read for version 1.0.
+Version 2.0 adds Sections~5 and~6 to version 1.1 and changes the title and the abstract, and updates Sections~1, 7 and~8; Sections~2 to~4 are unchanged. Version 1.1 differed from version 1.0 only in the citation of the small-items theorem.
 
 Corrections are welcome through the issue tracker of the repository that holds this note.
 
@@ -141,7 +275,9 @@ Corrections are welcome through the issue tracker of the repository that holds t
 \bibitem{BT26} Z.~Barak and I.~Talgam-Cohen. Stochastic knapsack: semi-adaptivity gaps and improved approximation. arXiv:2602.24042, 2026.
 \bibitem{PK25} Z.~Barak, A.~Berlin, I.~R.~Cohen, A.~Eden, O.~Porat and I.~Talgam-Cohen. Pandora's knapsack via simple policies. arXiv:2509.05956, 2025.
 \bibitem{DGV04} B.~C.~Dean, M.~X.~Goemans and J.~Vondr\'ak. Approximating the stochastic knapsack problem: the benefit of adaptivity. In \emph{Proc.\ FOCS}, 2004.
+\bibitem{DGV05} B.~C.~Dean, M.~X.~Goemans and J.~Vondr\'ak. Adaptivity and approximation for stochastic packing problems. In \emph{Proc.\ SODA}, pages 395--404, 2005.
 \bibitem{DGV08} B.~C.~Dean, M.~X.~Goemans and J.~Vondr\'ak. Approximating the stochastic knapsack problem: the benefit of adaptivity. \emph{Math.\ Oper.\ Res.}\ 33(4):945--964, 2008.
+\bibitem{Eri26} Erich124. Multidimensional stochastic knapsack experiments, file \texttt{ALGORITHM\_NOTES.md}. \url{https://github.com/Erich124/multidimensional-stochastic-knapsack-experiments}, October 2026.
 \bibitem{Lem26} Lemmarc. The value of adaptivity and feedback in risky stochastic knapsack. Preprint, version 1.0.0, 29 December 2026. \url{https://github.com/lemmarc/stochastic-knapsack}
 \bibitem{LV18} A.~Levin and A.~Vainer. Lower bounds on the adaptivity gaps in variants of the stochastic knapsack problem. \emph{J.\ Comb.\ Optim.}\ 35:794--813, 2018.
 \bibitem{OMR} ProgramComputer. A sharp LP bound for risky stochastic knapsack. \url{https://github.com/ProgramComputer/open-math-research}, 2026.
